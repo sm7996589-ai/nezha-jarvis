@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>哪吒JARVIS</title>
+<meta name="description" content="哪吒JARVIS 網頁版：7 種風格面板、語音辨識播報、天氣新聞鋼價快捷。">
+<meta name="theme-color" content="#07060a">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="哪吒JARVIS">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2307060a'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%23e10600' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='11' fill='%23ff2a1a'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%2307060a'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%23e10600' stroke-width='12'/%3E%3Ccircle cx='90' cy='90' r='20' fill='%23ff2a1a'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --accent:#e10600; --accent2:#ff5a3c; --glow:rgba(225,6,0,.55);
+    --bg:#07060a; --panel:rgba(255,255,255,.045); --line:rgba(255,255,255,.13);
+    --text:#f4f1ea; --dim:#a79f96; --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 620px at 50% -10%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 62%),
+      radial-gradient(800px 500px at 90% 110%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
+    min-height:100dvh;
+    padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 26px);
+    transition:background .6s ease;
+  }
+  .wrap{max-width:1120px;margin:0 auto}
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:11px}
+  .brand .dot{width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--glow);animation:blink 2.4s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+  .brand h1{margin:0;font-size:21px;letter-spacing:.34em;font-weight:700;line-height:1.25}
+  .brand h1 span{color:var(--accent2)}
+  .brand small{display:block;letter-spacing:.42em;font-size:10px;color:var(--dim);margin-top:2px}
+  .clock{text-align:right;font-variant-numeric:tabular-nums}
+  .clock .d{font-size:14px;color:var(--dim)}
+  .clock .t{font-size:24px;font-weight:700;letter-spacing:.06em}
+  .clock .t em{font-style:normal;color:var(--accent2);font-size:14px;margin-left:5px}
+  .grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+  @media(min-width:900px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;backdrop-filter:blur(8px)}
+  .panel h2{margin:0 0 12px;font-size:14px;letter-spacing:.28em;color:var(--dim);font-weight:600}
+  .panel h2 b{color:var(--accent2);font-weight:700}
+  .stage{position:relative;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    background:
+      repeating-linear-gradient(115deg, rgba(255,255,255,.025) 0 1px, transparent 1px 9px),
+      radial-gradient(560px 380px at 50% 46%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 68%),
+      #0a090e;}
+  .stage canvas{display:block;width:100%;height:auto;aspect-ratio:1/1;max-height:560px}
+  .stage .corner{position:absolute;width:26px;height:26px;border:2px solid var(--accent);opacity:.85;pointer-events:none}
+  .stage .c-tl{top:10px;left:10px;border-right:0;border-bottom:0}
+  .stage .c-tr{top:10px;right:10px;border-left:0;border-bottom:0}
+  .stage .c-bl{bottom:10px;left:10px;border-right:0;border-top:0}
+  .stage .c-br{bottom:10px;right:10px;border-left:0;border-top:0}
+  .status{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:13px;letter-spacing:.3em;color:var(--dim);pointer-events:none}
+  .status b{color:var(--accent2);font-weight:700}
+  .styles{display:flex;flex-wrap:wrap;gap:9px}
+  .style-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 15px;border-radius:999px;
+    border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font-size:14px;cursor:pointer;font-family:inherit}
+  .style-btn .sw{width:15px;height:15px;border-radius:50%;flex:none;box-shadow:0 0 9px currentColor}
+  .style-btn[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 20%, transparent);
+    box-shadow:0 0 16px -4px var(--glow)}
+  .style-btn:active{transform:scale(.97)}
+  .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .quick a,.quick button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:16px 6px 13px;border-radius:14px;
+    border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);text-decoration:none;
+    font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;min-height:84px;justify-content:center}
+  .quick .ic{font-size:24px;line-height:1}
+  .quick small{font-size:11px;color:var(--dim);font-weight:400;letter-spacing:.14em}
+  .quick a:active,.quick button:active{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 18%, transparent)}
+  .log{display:flex;flex-direction:column;gap:10px;max-height:330px;overflow-y:auto;padding-right:2px;scrollbar-width:thin}
+  .msg{max-width:88%;padding:11px 14px;border-radius:15px;font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+  .msg.me{align-self:flex-end;background:color-mix(in srgb, var(--accent) 30%, #17141c);border:1px solid color-mix(in srgb, var(--accent) 55%, transparent);border-bottom-right-radius:5px}
+  .msg.bot{align-self:flex-start;background:rgba(255,255,255,.06);border:1px solid var(--line);border-bottom-left-radius:5px}
+  .msg a{color:var(--accent2);font-weight:700}
+  .msg .who{display:block;font-size:11px;letter-spacing:.26em;color:var(--dim);margin-bottom:3px}
+  .composer{display:flex;gap:9px;margin-top:14px;align-items:stretch}
+  .composer input{flex:1;min-width:0;min-height:52px;padding:0 16px;border-radius:14px;border:1px solid var(--line);
+    background:rgba(0,0,0,.35);color:var(--text);font-size:16px;font-family:inherit;outline:none}
+  .composer input:focus{border-color:var(--accent)}
+  .btn{min-height:52px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+    color:var(--text);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;flex:none}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--accent);border-color:transparent;box-shadow:0 6px 22px -6px var(--glow)}
+  .mic-row{display:flex;gap:9px;margin-top:10px}
+  #micBtn{flex:1;font-size:16px;letter-spacing:.12em}
+  #micBtn.listening{background:var(--accent);border-color:transparent;animation:pulse 1.1s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--glow)}50%{box-shadow:0 0 0 13px transparent}}
+  .hint{margin:10px 2px 0;font-size:12.5px;color:var(--dim);line-height:1.7}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:430px){.cards{grid-template-columns:1fr}}
+  .card{border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(255,255,255,.035)}
+  .card .k{font-size:11px;letter-spacing:.3em;color:var(--dim)}
+  .card .v{font-size:19px;font-weight:800;margin:5px 0 3px;line-height:1.35}
+  .card .v em{font-style:normal;color:var(--accent2)}
+  .card p{margin:0;font-size:13px;color:var(--dim);line-height:1.65}
+  .card a{color:var(--accent2);font-weight:700;text-decoration:none}
+  .sys{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+  .sys .card .v{font-size:15px}
+  .on{color:#3ddc84}.off{color:#ffb02e}
+  ol.steps{margin:0;padding-left:22px;line-height:2;font-size:14.5px}
+  ol.steps b{color:var(--accent2)}
+  footer{margin-top:18px;text-align:center;color:var(--dim);font-size:12px;letter-spacing:.24em;line-height:1.9}
+  @media(prefers-reduced-motion:reduce){.brand .dot,#micBtn.listening{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="dot" aria-hidden="true"></span>
+      <h1>NEZHA <span>JARVIS</span><small>哪吒智慧助理 · 網頁版</small></h1>
+    </div>
+    <div class="clock" aria-label="台北時間">
+      <div class="d" id="dateLine">—</div>
+      <div class="t"><span id="timeLine">--:--:--</span><em>台北</em></div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div>
+      <section class="stage" aria-label="核心面板動畫">
+        <canvas id="core" width="720" height="720"></canvas>
+        <span class="corner c-tl"></span><span class="corner c-tr"></span>
+        <span class="corner c-bl"></span><span class="corner c-br"></span>
+        <div class="status" id="statusLine">系統待命 · <b id="statusStyle">奧創紅黑</b></div>
+      </section>
+
+      <section class="panel" style="margin-top:16px">
+        <h2>面板風格 <b>7 STYLES</b></h2>
+        <div class="styles" id="styleRow" role="group" aria-label="選擇面板風格"></div>
+      </section>
+
+      <section class="panel" style="margin-top:16px">
+        <h2>系統狀態 <b>SYSTEM</b></h2>
+        <div class="sys">
+          <div class="card"><div class="k">語音辨識 VOICE</div><div class="v" id="sysVoice">偵測中</div><p>說話下指令</p></div>
+          <div class="card"><div class="k">語音播報 SPEECH</div><div class="v" id="sysSpeech">偵測中</div><p>回覆唸給你聽</p></div>
+          <div class="card"><div class="k">網路連線 NETWORK</div><div class="v" id="sysNet">偵測中</div><p>快捷連結需要網路</p></div>
+          <div class="card"><div class="k">目前風格 STYLE</div><div class="v" id="sysStyle">奧創紅黑</div><p>點上方按鍵切換</p></div>
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <section class="panel">
+        <h2>快捷查詢 <b>QUICK</b></h2>
+        <div class="quick">
+          <a href="https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=64&amp;days=1" target="_blank" rel="noopener">
+            <span class="ic" aria-hidden="true">🌦️</span>天氣<small>高雄 · 中央氣象署</small></a>
+          <a href="https://www.cna.com.tw/" target="_blank" rel="noopener">
+            <span class="ic" aria-hidden="true">📰</span>新聞<small>中央社即時新聞</small></a>
+          <a href="https://udn.com/search/tagging/2/中鋼" target="_blank" rel="noopener">
+            <span class="ic" aria-hidden="true">🏭</span>鋼價<small>中鋼盤價新聞</small></a>
+        </div>
+        <div class="cards" style="margin-top:12px">
+          <div class="card">
+            <div class="k">鋼價快訊 STEEL · 2026/12/24</div>
+            <div class="v">中龍 H 型鋼 1 月盤價 <em>每噸漲 800 元</em></div>
+            <p>國產 H 型鋼流通報價約每公噸 2.61 萬元，進口料約 2.52 萬元。來源：經濟日報，<a href="https://udn.com/news/story/7241/9961239" target="_blank" rel="noopener">看報導</a>。訂料前請再確認最新盤價。</p>
+          </div>
+          <div class="card">
+            <div class="k">試試這樣說 TRY</div>
+            <div class="v" style="font-size:15px">「現在幾點」「換全息星球」「鋼價如何」</div>
+            <p>按下方麥克風說話，或直接打字。問天氣、新聞、鋼價會附上查詢連結。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-top:16px">
+        <h2>語音問答 <b>TALK</b></h2>
+        <div class="log" id="log" aria-live="polite"></div>
+        <div class="mic-row">
+          <button class="btn" id="micBtn" type="button">🎙️ 按下說話</button>
+          <button class="btn" id="ttsBtn" type="button" aria-pressed="true">🔊 播報開</button>
+        </div>
+        <form class="composer" id="composer">
+          <input id="input" type="text" placeholder="打字問我：天氣、新聞、鋼價、時間…" autocomplete="off" enterkeyhint="send">
+          <button class="btn primary" type="submit">送出</button>
+        </form>
+        <p class="hint" id="voiceHint">語音辨識需要瀏覽器支援並允許麥克風；若不能用，打字一樣可以。</p>
+      </section>
+
+      <section class="panel" style="margin-top:16px">
+        <h2>加到 iPhone 主畫面 <b>HOME SCREEN</b></h2>
+        <ol class="steps">
+          <li>用 <b>Safari</b> 開啟這個網頁</li>
+          <li>按下方 <b>分享</b> 按鈕（方框加箭頭）</li>
+          <li>選 <b>加入主畫面</b></li>
+          <li>名稱打 <b>哪吒JARVIS</b>，按右上角 <b>加入</b></li>
+          <li>之後點主畫面圖標，全螢幕開啟，像 App 一樣用</li>
+        </ol>
+      </section>
+    </div>
+  </div>
+
+  <footer>我命由我不由天，是魔是仙，我自己說了才算<br>NEZHA JARVIS · WEB EDITION</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var THEMES = [
+  {id:"red",    label:"紅色JARVIS", accent:"#ff2a1a", accent2:"#ff7a5c", mode:"reactor"},
+  {id:"blue",   label:"藍色鋼鐵人", accent:"#22b8ff", accent2:"#7fdcff", mode:"reactor"},
+  {id:"gold",   label:"哪吒火焰金", accent:"#ffb300", accent2:"#ffd54d", mode:"reactor"},
+  {id:"green",  label:"深綠駭客",   accent:"#22ff88", accent2:"#8affc1", mode:"reactor"},
+  {id:"pink",   label:"粉色甜美",   accent:"#ff5da2", accent2:"#ffa4c8", mode:"reactor"},
+  {id:"holo",   label:"全息星球",   accent:"#18d7e8", accent2:"#8ff3ff", mode:"planet"},
+  {id:"ultron", label:"奧創紅黑",   accent:"#e10600", accent2:"#ff4d3d", mode:"ultron"}
+];
+var theme = THEMES[6];
+var state = "idle";
+var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+var styleRow = document.getElementById("styleRow");
+THEMES.forEach(function(t){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "style-btn"; b.dataset.id = t.id;
+  b.setAttribute("aria-pressed", t === theme ? "true" : "false");
+  b.innerHTML = '<span class="sw" style="background:' + t.accent + ';color:' + t.accent + '"></span>' + t.label;
+  b.addEventListener("click", function(){ setTheme(t, true); });
+  styleRow.appendChild(b);
+});
+function setTheme(t, announce){
+  theme = t;
+  var r = document.documentElement.style;
+  r.setProperty("--accent", t.accent);
+  r.setProperty("--accent2", t.accent2);
+  r.setProperty("--glow", t.accent + "8c");
+  document.querySelectorAll(".style-btn").forEach(function(b){
+    b.setAttribute("aria-pressed", b.dataset.id === t.id ? "true" : "false");
+  });
+  document.getElementById("statusStyle").textContent = t.label;
+  document.getElementById("sysStyle").textContent = t.label;
+  if (announce) say("已切換為" + t.label + "面板。");
+}
+setTheme(theme, false);
+
+var dateLine = document.getElementById("dateLine"), timeLine = document.getElementById("timeLine");
+function tickClock(){
+  var now = new Date();
+  try{
+    dateLine.textContent = new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric",weekday:"short"}).format(now);
+    timeLine.textContent = new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",hour12:false,hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(now);
+  }catch(e){
+    dateLine.textContent = now.toLocaleDateString("zh-TW");
+    timeLine.textContent = now.toLocaleTimeString("zh-TW",{hour12:false});
+  }
+}
+tickClock(); setInterval(tickClock, 1000);
+function taipeiNow(){
+  try{ return new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Taipei"})); }
+  catch(e){ return new Date(); }
+}
+
+var canvas = document.getElementById("core"), ctx = canvas.getContext("2d");
+var W = 720, CX = 360, CY = 350;
+var stars = [];
+for (var i = 0; i < 90; i++) stars.push({x:Math.random()*W, y:Math.random()*W, r:Math.random()*1.6+.4, p:Math.random()*6.28});
+function hexA(hex, a){
+  var n = parseInt(hex.slice(1), 16);
+  return "rgba(" + (n>>16&255) + "," + (n>>8&255) + "," + (n&255) + "," + a + ")";
+}
+function ring(r, w, color, dash, rot){
+  ctx.beginPath(); ctx.arc(CX, CY, r, 0, 6.2832);
+  ctx.lineWidth = w; ctx.strokeStyle = color;
+  ctx.setLineDash(dash || []); ctx.lineDashOffset = rot || 0; ctx.stroke(); ctx.setLineDash([]);
+}
+function drawReactor(t, amp){
+  var a = theme.accent, a2 = theme.accent2, sp = state === "listening" ? 2.2 : 1;
+  ring(272, 2, hexA(a,.35), [4,14], -t*14*sp);
+  ring(248, 10, hexA(a,.16));
+  for (var i = 0; i < 12; i++){
+    var lit = (Math.floor(t*3*sp) % 12) === i || state !== "idle";
+    var s = (i/12)*6.2832 + t*.12*sp;
+    ctx.beginPath(); ctx.arc(CX, CY, 248, s, s + .36);
+    ctx.lineWidth = 12; ctx.strokeStyle = hexA(lit ? a2 : a, lit ? .95 : .45);
+    ctx.shadowColor = a; ctx.shadowBlur = lit ? 18 : 4; ctx.stroke(); ctx.shadowBlur = 0;
+  }
+  ring(208, 2, hexA(a,.6), [46,20], t*40*sp);
+  ring(178, 26, hexA(a,.10));
+  for (var j = 0; j < 36; j++){
+    var ang = (j/36)*6.2832 - t*.25*sp, len = (j % 3 === 0 ? 20 : 10) + amp*16*Math.abs(Math.sin(t*6+j));
+    ctx.beginPath();
+    ctx.moveTo(CX + Math.cos(ang)*160, CY + Math.sin(ang)*160);
+    ctx.lineTo(CX + Math.cos(ang)*(160+len), CY + Math.sin(ang)*(160+len));
+    ctx.lineWidth = 3; ctx.strokeStyle = hexA(a2, .75); ctx.stroke();
+  }
+  ctx.save(); ctx.translate(CX, CY); ctx.rotate(t*.18*sp);
+  ctx.beginPath();
+  for (var k = 0; k < 3; k++){
+    var aa = -Math.PI/2 + k*2.0944, rr = 96 + amp*10;
+    var x = Math.cos(aa)*rr, y = Math.sin(aa)*rr;
+    k === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = hexA(a,.14); ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = hexA(a2,.95); ctx.shadowColor = a; ctx.shadowBlur = 24; ctx.stroke();
+  ctx.restore(); ctx.shadowBlur = 0;
+  var g = ctx.createRadialGradient(CX,CY,0,CX,CY,64+amp*16);
+  g.addColorStop(0,"#ffffff"); g.addColorStop(.35,hexA(a2,.95)); g.addColorStop(1,hexA(a,0));
+  ctx.beginPath(); ctx.arc(CX,CY,64+amp*16,0,6.2832); ctx.fillStyle = g; ctx.fill();
+}
+function drawPlanet(t, amp){
+  var a = theme.accent, a2 = theme.accent2, R = 196 + amp*8;
+  stars.forEach(function(s){
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832);
+    ctx.fillStyle = "rgba(190,245,255," + (.25 + .55*Math.abs(Math.sin(t*1.4+s.p))) + ")"; ctx.fill();
+  });
+  var g = ctx.createRadialGradient(CX-60,CY-70,20,CX,CY,R);
+  g.addColorStop(0,hexA(a2,.34)); g.addColorStop(.6,hexA(a,.13)); g.addColorStop(1,hexA(a,.03));
+  ctx.beginPath(); ctx.arc(CX,CY,R,0,6.2832); ctx.fillStyle = g; ctx.fill();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = hexA(a2,.9); ctx.shadowColor = a; ctx.shadowBlur = 20; ctx.stroke(); ctx.shadowBlur = 0;
+  for (var i = -3; i <= 3; i++){
+    var y = CY + i*(R/3.6), rx = Math.sqrt(Math.max(0, R*R - (i*R/3.6)*(i*R/3.6)));
+    ctx.beginPath(); ctx.ellipse(CX, y, rx, rx*.16, 0, 0, 6.2832);
+    ctx.lineWidth = 1.4; ctx.strokeStyle = hexA(a,.5); ctx.stroke();
+  }
+  for (var j = 0; j < 6; j++){
+    var ph = (t*.45 + j/6) % 1, rx2 = Math.abs(Math.cos(ph*3.1416)) * R;
+    ctx.beginPath(); ctx.ellipse(CX, CY, Math.max(rx2,1), R, 0, 0, 6.2832);
+    ctx.lineWidth = 1.4; ctx.strokeStyle = hexA(a2, .28 + .5*Math.abs(Math.sin(ph*3.1416))); ctx.stroke();
+  }
+  ctx.save(); ctx.translate(CX,CY); ctx.rotate(-.32);
+  ctx.beginPath(); ctx.ellipse(0,0,R*1.42,R*.42,0,0,6.2832);
+  ctx.lineWidth = 2; ctx.strokeStyle = hexA(a,.55); ctx.setLineDash([8,7]); ctx.lineDashOffset = -t*26; ctx.stroke(); ctx.setLineDash([]);
+  var sa = t*.9, sx = Math.cos(sa)*R*1.42, sy = Math.sin(sa)*R*.42;
+  ctx.beginPath(); ctx.arc(sx,sy,7+amp*3,0,6.2832); ctx.fillStyle = "#fff";
+  ctx.shadowColor = a2; ctx.shadowBlur = 18; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.restore();
+  ring(292, 2, hexA(a,.3), [3,12], t*10);
+}
+function drawUltron(t, amp){
+  var a = "#e10600", a2 = "#ff4d3d";
+  ring(292, 2, hexA(a,.4), [30,16], -t*22);
+  ring(266, 2, hexA(a,.25), [4,10], t*16);
+  var sa = t*1.5;
+  ctx.beginPath(); ctx.arc(CX,CY,292,sa,sa+.7);
+  ctx.lineWidth = 4; ctx.strokeStyle = hexA(a2,.9); ctx.shadowColor = a; ctx.shadowBlur = 16; ctx.stroke(); ctx.shadowBlur = 0;
+  var hx = CX, hy = CY - 6;
+  function poly(pts, fill, stroke, lw){
+    ctx.beginPath();
+    pts.forEach(function(p,i){ i===0 ? ctx.moveTo(hx+p[0],hy+p[1]) : ctx.lineTo(hx+p[0],hy+p[1]); });
+    ctx.closePath();
+    if (fill){ ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke){ ctx.lineWidth = lw||2; ctx.strokeStyle = stroke; ctx.stroke(); }
+  }
+  var shell = ctx.createLinearGradient(hx-180,hy-210,hx+180,hy+230);
+  shell.addColorStop(0,"#4a4f58"); shell.addColorStop(.45,"#23262d"); shell.addColorStop(1,"#101216");
+  poly([[-118,-196],[118,-196],[178,-96],[158,66],[96,196],[40,232],[-40,232],[-96,196],[-158,66],[-178,-96]], shell, hexA(a,.65), 2.5);
+  var face = ctx.createLinearGradient(hx,hy-120,hx,hy+220);
+  face.addColorStop(0,"#2b2f37"); face.addColorStop(1,"#0c0d10");
+  poly([[-104,-104],[104,-104],[126,30],[84,168],[34,206],[-34,206],[-84,168],[-126,30]], face, "rgba(255,255,255,.14)", 2);
+  poly([[-104,-58],[0,-92],[104,-58],[104,-22],[0,-56],[-104,-22]], "#171a20", hexA(a,.5), 2);
+  var pulse = .75 + .25*Math.sin(t*3.2) + amp*.5;
+  ctx.beginPath(); ctx.arc(hx, hy-142, 30, 0, 6.2832);
+  ctx.lineWidth = 5; ctx.strokeStyle = hexA(a,.95); ctx.shadowColor = a; ctx.shadowBlur = 22*pulse; ctx.stroke();
+  ctx.beginPath(); ctx.arc(hx, hy-142, 12+amp*4, 0, 6.2832); ctx.fillStyle = "#ffd9d4"; ctx.fill(); ctx.shadowBlur = 0;
+  for (var i = 0; i < 8; i++){
+    var ang = i/8*6.2832 + t*.5;
+    ctx.beginPath();
+    ctx.moveTo(hx+Math.cos(ang)*40, hy-142+Math.sin(ang)*40);
+    ctx.lineTo(hx+Math.cos(ang)*50, hy-142+Math.sin(ang)*50);
+    ctx.lineWidth = 3; ctx.strokeStyle = hexA(a2,.8); ctx.stroke();
+  }
+  [-1,1].forEach(function(s){
+    ctx.save(); ctx.translate(hx + s*58, hy + 6); ctx.transform(1,0,-s*.28,1,0,0);
+    ctx.beginPath(); ctx.rect(-40,-13,80,26);
+    ctx.fillStyle = hexA(a,.92); ctx.shadowColor = a; ctx.shadowBlur = 30*pulse; ctx.fill();
+    ctx.beginPath(); ctx.rect(-24,-6,48,12); ctx.fillStyle = "#ffe3de"; ctx.fill();
+    ctx.restore();
+  });
+  ctx.shadowBlur = 0;
+  poly([[-13,44],[13,44],[7,86],[-7,86]], "#14161b", "rgba(255,255,255,.12)", 1.5);
+  for (var m = 0; m < 4; m++){
+    var mw = 62 - m*9, my = 118 + m*20, mh = 7 + amp*7*Math.abs(Math.sin(t*9+m));
+    ctx.beginPath(); ctx.rect(hx-mw/2, my, mw, mh);
+    ctx.fillStyle = hexA(a, .35 + amp*.55); ctx.fill();
+  }
+  [-1,1].forEach(function(s){
+    var ex = hx + s*186, ey = hy + 52;
+    ctx.beginPath(); ctx.arc(ex,ey,46,0,6.2832);
+    ctx.fillStyle = "#1b1e24"; ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = hexA(a,.9); ctx.shadowColor = a; ctx.shadowBlur = 14; ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.moveTo(ex, ey+20); ctx.lineTo(ex-18, ey-13); ctx.lineTo(ex+18, ey-13); ctx.closePath();
+    ctx.lineWidth = 4; ctx.strokeStyle = hexA(a2,.95); ctx.stroke();
+  });
+  var scanY = hy - 190 + ((t*90) % 430);
+  var sg = ctx.createLinearGradient(hx-170,0,hx+170,0);
+  sg.addColorStop(0,hexA(a,0)); sg.addColorStop(.5,hexA(a2,.5)); sg.addColorStop(1,hexA(a,0));
+  ctx.fillStyle = sg; ctx.fillRect(hx-170, scanY, 340, 2.5);
+}
+var start = performance.now();
+function frame(now){
+  var t = (now - start)/1000;
+  if (reduceMotion) t = 2;
+  var amp = state === "speaking" ? .55 + .45*Math.abs(Math.sin(t*7))
+          : state === "listening" ? .35 + .3*Math.abs(Math.sin(t*5))
+          : .14 + .08*Math.sin(t*1.6);
+  ctx.clearRect(0,0,W,W);
+  if (theme.mode === "planet") drawPlanet(t, amp);
+  else if (theme.mode === "ultron") drawUltron(t, amp);
+  else drawReactor(t, amp);
+  if (!reduceMotion) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+setInterval(function(){ if (reduceMotion) requestAnimationFrame(frame); }, 900);
+
+var log = document.getElementById("log");
+var ttsOn = true;
+function addMsg(who, html){
+  var d = document.createElement("div");
+  d.className = "msg " + (who === "me" ? "me" : "bot");
+  d.innerHTML = '<span class="who">' + (who === "me" ? "你" : "哪吒 JARVIS") + "</span>" + html;
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+  return d;
+}
+function esc(s){ return s.replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function speak(text){
+  if (!ttsOn || !("speechSynthesis" in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "zh-TW"; u.rate = 1.02; u.pitch = theme.id === "ultron" ? .72 : .95;
+    var vs = window.speechSynthesis.getVoices().filter(function(v){ return /zh[-_]TW/i.test(v.lang); });
+    if (vs.length) u.voice = vs[0];
+    u.onstart = function(){ state = "speaking"; setStatus("播報中"); };
+    u.onend = u.onerror = function(){ if (state === "speaking"){ state = "idle"; setStatus("系統待命"); } };
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function setStatus(txt){
+  document.getElementById("statusLine").innerHTML = txt + ' · <b id="statusStyle">' + theme.label + "</b>";
+}
+function say(text, html){
+  addMsg("bot", html || esc(text));
+  speak(text);
+}
+var LINKS = {
+  weather: {url:"https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=64&days=1", label:"開啟中央氣象署高雄天氣"},
+  news:    {url:"https://www.cna.com.tw/", label:"開啟中央社即時新聞"},
+  steel:   {url:"https://udn.com/search/tagging/2/中鋼", label:"開啟中鋼盤價新聞"}
+};
+function answer(q){
+  var s = q.replace(/\s+/g, "");
+  for (var i = 0; i < THEMES.length; i++){
+    if (s.indexOf(THEMES[i].label.replace("JARVIS","")) >= 0 || (THEMES[i].id === "ultron" && /奧創/.test(s)) ||
+        (THEMES[i].id === "holo" && /全息|星球/.test(s)) || (THEMES[i].id === "gold" && /火焰|金色/.test(s)) ||
+        (THEMES[i].id === "blue" && /藍色|鋼鐵人/.test(s)) || (THEMES[i].id === "green" && /綠色|駭客/.test(s)) ||
+        (THEMES[i].id === "pink" && /粉色/.test(s)) || (THEMES[i].id === "red" && /紅色/.test(s) && !/奧創/.test(s))){
+      setTheme(THEMES[i], false);
+      return say("好的，已切換為" + THEMES[i].label + "面板。");
+    }
+  }
+  if (/天氣|下雨|氣溫|冷不冷|熱不熱/.test(s)){
+    return say("高雄天氣我幫你開中央氣象署的頁面，點下面連結看最新預報，出門記得看降雨機率。",
+      "高雄天氣幫你查好了，點這裡看中央氣象署最新預報：<br><a href=\"" + LINKS.weather.url + "\" target=\"_blank\" rel=\"noopener\">🌦️ " + LINKS.weather.label + "</a>");
+  }
+  if (/新聞|頭條|發生什麼事/.test(s)){
+    return say("最新新聞在中央社，點下面連結直接看即時新聞。",
+      "最新消息看中央社即時新聞：<br><a href=\"" + LINKS.news.url + "\" target=\"_blank\" rel=\"noopener\">📰 " + LINKS.news.label + "</a>");
+  }
+  if (/鋼價|盤價|H型鋼|中鋼|中龍|鋼鐵/.test(s)){
+    return say("鋼價快訊：中龍一月 H 型鋼盤價每公噸漲八百元，國產流通報價約每噸二點六一萬元。點連結看最新盤價新聞，訂料前再確認。",
+      "鋼價快訊（2026/12/24 經濟日報）：中龍 2027 年 1 月 H 型鋼盤價<b>每噸漲 800 元</b>，國產流通約 2.61 萬元/噸、進口料約 2.52 萬元/噸。<br><a href=\"" + LINKS.steel.url + "\" target=\"_blank\" rel=\"noopener\">🏭 " + LINKS.steel.label + "</a>");
+  }
+  if (/幾點|時間|現在.*點/.test(s)){
+    var n = taipeiNow();
+    return say("現在台北時間 " + n.getHours() + " 點 " + n.getMinutes() + " 分。");
+  }
+  if (/幾號|日期|星期|今天.*日/.test(s)){
+    var d = taipeiNow(), wk = "日一二三四五六"[d.getDay()];
+    return say("今天是 " + (d.getMonth()+1) + " 月 " + d.getDate() + " 日，星期" + wk + "。");
+  }
+  if (/你是誰|你叫什麼|介紹/.test(s)){
+    return say("我是哪吒 JARVIS，你的智慧助理。我命由我不由天，是魔是仙，我自己說了才算。天氣、新聞、鋼價、換面板，喊我一聲就好。");
+  }
+  if (/笑話/.test(s)){
+    return say("為什麼鋼構師傅從不迷路？因為他的人生，早就排好版了。");
+  }
+  if (/你好|哈囉|早安|午安|晚安/.test(s)){
+    var h = taipeiNow().getHours();
+    var g = h < 6 ? "夜深了，還沒睡啊" : h < 12 ? "早安" : h < 18 ? "午安" : "晚安";
+    return say(g + "，兄弟。我是哪吒 JARVIS，要查天氣、新聞，還是鋼價？");
+  }
+  if (/主畫面|桌面|安裝|全螢幕/.test(s)){
+    return say("用 Safari 開這頁，按分享，選加入主畫面，名稱打哪吒JARVIS，按加入。之後點圖標就全螢幕開啟。");
+  }
+  if (/謝謝|感謝/.test(s)) return say("不客氣，兄弟。有事再喊我。");
+  return say("收到：「" + q + "」。網頁版我先幫你處理天氣、新聞、鋼價、時間和換面板；更複雜的事，回 Muse 裡找我本尊。");
+}
+document.getElementById("composer").addEventListener("submit", function(e){
+  e.preventDefault();
+  var input = document.getElementById("input"), q = input.value.trim();
+  if (!q) return;
+  addMsg("me", esc(q)); input.value = "";
+  setTimeout(function(){ answer(q); }, 260);
+});
+
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+var micBtn = document.getElementById("micBtn"), recog = null, listening = false;
+function sysSet(id, ok, yes, no){
+  var el = document.getElementById(id);
+  el.innerHTML = '<span class="' + (ok ? "on" : "off") + '">' + (ok ? yes : no) + "</span>";
+}
+sysSet("sysVoice", !!SR, "● 已支援", "● 不支援");
+sysSet("sysSpeech", "speechSynthesis" in window, "● 已支援", "● 不支援");
+function netUpdate(){ sysSet("sysNet", navigator.onLine, "● 已連線", "● 離線"); }
+netUpdate(); window.addEventListener("online", netUpdate); window.addEventListener("offline", netUpdate);
+if (!SR){
+  document.getElementById("voiceHint").textContent = "這台裝置的瀏覽器不支援語音辨識，請用打字；語音播報一樣會唸回覆。";
+  micBtn.textContent = "🎙️ 語音辨識不支援（請打字）";
+}
+micBtn.addEventListener("click", function(){
+  if (!SR){ say("這台裝置不支援語音辨識，打字問我一樣可以。"); return; }
+  if (listening){ try{ recog.stop(); }catch(e){} return; }
+  recog = new SR();
+  recog.lang = "zh-TW"; recog.interimResults = true; recog.maxAlternatives = 1;
+  var finalText = "";
+  recog.onstart = function(){
+    listening = true; state = "listening"; setStatus("聆聽中");
+    micBtn.classList.add("listening"); micBtn.textContent = "🔴 聆聽中…再按一次停止";
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  };
+  recog.onresult = function(ev){
+    var interim = "";
+    for (var i = ev.resultIndex; i < ev.results.length; i++){
+      if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript;
+      else interim += ev.results[i][0].transcript;
+    }
+    document.getElementById("input").value = finalText + interim;
+  };
+  recog.onerror = function(ev){
+    if (ev.error === "not-allowed" || ev.error === "service-not-allowed")
+      say("麥克風被擋住了。請在瀏覽器設定允許麥克風，再按一次說話。");
+    else if (ev.error !== "aborted" && ev.error !== "no-speech")
+      say("語音辨識出了一點狀況，打字問我也可以。");
+  };
+  recog.onend = function(){
+    listening = false; if (state === "listening"){ state = "idle"; setStatus("系統待命"); }
+    micBtn.classList.remove("listening"); micBtn.textContent = "🎙️ 按下說話";
+    var q = (finalText || document.getElementById("input").value).trim();
+    document.getElementById("input").value = "";
+    if (q){ addMsg("me", esc(q)); setTimeout(function(){ answer(q); }, 260); }
+  };
+  try{ recog.start(); }catch(e){ say("語音辨識啟動失敗，打字問我也可以。"); }
+});
+var ttsBtn = document.getElementById("ttsBtn");
+ttsBtn.addEventListener("click", function(){
+  ttsOn = !ttsOn;
+  ttsBtn.textContent = ttsOn ? "🔊 播報開" : "🔇 播報關";
+  ttsBtn.setAttribute("aria-pressed", ttsOn ? "true" : "false");
+  if (!ttsOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  if (ttsOn) speak("語音播報已開啟。");
+});
+
+var h0 = taipeiNow().getHours();
+var greet = h0 < 6 ? "夜深了，兄弟" : h0 < 12 ? "早安，兄弟" : h0 < 18 ? "午安，兄弟" : "晚安，兄弟";
+addMsg("bot", esc(greet + "。哪吒 JARVIS 網頁版上線，奧創紅黑面板待命中。按麥克風說話，或點上方天氣、新聞、鋼價快捷。"));
+})();
+</script>
+</body>
+</html>
